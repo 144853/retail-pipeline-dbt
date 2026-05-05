@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: br_sales
+    description: >
+      Bronze-layer sales transactions. One row per transaction line item,
+      with audit columns for lineage tracking.
+    columns:
+      - name: transaction_id
+        description: Unique transaction line item identifier.
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: FK to customers. Nullable for anonymous sales.
+      - name: product_id
+        description: FK to products.
+        tests:
+          - not_null
+      - name: store_id
+        description: Store where the sale occurred.
+        tests:
+          - not_null
+      - name: quantity
+        description: Units sold.
+        tests:
+          - not_null
+      - name: unit_price
+        description: Price per unit in source currency.
+        tests:
+          - not_null
+      - name: currency
+        description: ISO 4217 currency code.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'CAD']
+      - name: transaction_date
+        description: Date of the transaction.
+        tests:
+          - not_null
+      - name: ingestion_ts
+        description: Timestamp when the row entered the bronze layer.
+        tests:
+          - not_null
+
+  - name: br_customers
+    description: >
+      Bronze-layer customer master data. One row per customer,
+      reflecting the latest loaded version.
+    columns:
+      - name: customer_id
+        description: Unique customer identifier.
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Customer email address.
+        tests:
+          - not_null
+          - unique
+      - name: first_name
+        tests:
+          - not_null
+      - name: last_name
+        tests:
+          - not_null
+      - name: ingestion_ts
+        tests:
+          - not_null
+
+  - name: br_products
+    description: >
+      Bronze-layer product catalog. One row per SKU with the latest
+      price and category from the source system.
+    columns:
+      - name: product_id
+        description: Unique product identifier (SKU).
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Human-readable product name.
+        tests:
+          - not_null
+      - name: category
+        description: Product category (raw, may have inconsistent casing).
+        tests:
+          - not_null
+      - name: unit_price
+        description: Current list price in source currency.
+        tests:
+          - not_null
+      - name: currency
+        description: ISO 4217 currency code.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'CAD']
+      - name: ingestion_ts
+        tests:
+          - not_null

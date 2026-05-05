@@ -1,0 +1,8 @@
+product_id,product_name,category,subcategory,unit_price,currency,supplier,weight_kg
+PROD001,Wireless Mouse,Electronics,Peripherals,29.99,USD,TechCorp,0.15
+PROD002,Notebook A5,Office Supplies,Paper Products,9.99,CAD,PaperCo,0.30
+PROD003,Bluetooth Speaker,Electronics,Audio,149.99,USD,SoundMax,1.20
+PROD004,Desk Lamp LED,Home & Office,Lighting,59.99,USD,BrightLite,2.10
+PROD005,USB-C Hub,Electronics,Accessories,74.99,USD,TechCorp,0.25
+PROD001,Wireless Mouse,Tech,Peripherals,29.99,USD,TechCorp,0.15
+PROD003,Bluetooth Speaker,Tech,Audio,149.99,CAD,SoundMax,1.20

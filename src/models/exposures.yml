@@ -1,0 +1,36 @@
+version: 2
+
+exposures:
+  - name: executive_revenue_dashboard
+    label: Executive Revenue Dashboard
+    type: dashboard
+    maturity: high
+    description: >
+      Tableau dashboard consumed by the executive team showing daily
+      revenue by region, top products, and customer LTV segments.
+      Refreshes every morning at 06:00 UTC after the dbt DAG completes.
+    depends_on:
+      - ref('gld_daily_sales_by_region')
+      - ref('gld_top_products_30d')
+      - ref('gld_customer_ltv')
+    owner:
+      name: Analytics Engineering
+      email: analytics-eng@retailcorp.com
+    url: https://tableau.retailcorp.com/views/executive-revenue
+    tags: ['bi', 'executive', 'revenue']
+
+  - name: ml_customer_churn_features
+    label: ML Customer Churn Feature Pipeline
+    type: ml
+    maturity: medium
+    description: >
+      Feature pipeline that reads customer LTV and purchase recency
+      data to generate features for the churn prediction model.
+      Runs as a Spark job triggered after the gold layer is refreshed.
+    depends_on:
+      - ref('gld_customer_ltv')
+      - ref('gld_daily_sales_by_region')
+    owner:
+      name: ML Platform
+      email: ml-platform@retailcorp.com
+    tags: ['ml', 'features', 'churn']

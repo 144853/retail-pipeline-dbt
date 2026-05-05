@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: gld_daily_sales_by_region
+    description: >
+      Daily sales aggregated by region. One row per (report_date, region).
+      Powers executive revenue dashboards.
+    columns:
+      - name: report_date
+        description: Calendar date of the sales.
+        tests:
+          - not_null
+      - name: region
+        description: Geographic region derived from store_id mapping.
+        tests:
+          - not_null
+      - name: total_revenue_usd
+        description: Sum of all sales in USD for this date and region.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      - name: total_units_sold
+        description: Total units sold.
+        tests:
+          - not_null
+      - name: transaction_count
+        description: Number of transactions.
+        tests:
+          - not_null
+      - name: avg_order_value_usd
+        description: Average order value in USD.
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - report_date
+            - region
+
+  - name: gld_top_products_30d
+    description: >
+      Products ranked by revenue over a rolling 30-day window.
+      One row per product.
+    columns:
+      - name: product_id
+        description: Product identifier.
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        tests:
+          - not_null
+      - name: category
+        tests:
+          - not_null
+      - name: total_revenue_usd
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      - name: revenue_rank
+        description: Dense rank by total_revenue_usd descending.
+        tests:
+          - not_null
+      - name: pct_of_total_revenue
+        tests:
+          - not_null
+
+  - name: gld_customer_ltv
+    description: >
+      Customer lifetime value. One row per customer with aggregated
+      purchase history and tenure metrics.
+    columns:
+      - name: customer_id
+        description: Unique customer identifier.
+        tests:
+          - unique
+          - not_null
+      - name: lifetime_revenue_usd
+        description: Total revenue from this customer in USD.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      - name: lifetime_order_count
+        tests:
+          - not_null
+      - name: avg_order_value_usd
+        tests:
+          - not_null
+      - name: tenure_days
+        description: Days since signup.
+        tests:
+          - not_null
+      - name: email
+        tests:
+          - not_null

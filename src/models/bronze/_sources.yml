@@ -1,0 +1,114 @@
+version: 2
+
+sources:
+  - name: raw_retail
+    description: >
+      Raw landing zone for retail data ingested from upstream OLTP systems.
+      Data arrives via Snowpipe or scheduled COPY INTO statements.
+    database: "{{ var('database') }}"
+    schema: raw
+    loader: snowpipe
+
+    freshness:
+      warn_after: { count: 6, period: hour }
+      error_after: { count: 24, period: hour }
+    loaded_at_field: _loaded_at
+
+    tables:
+      - name: sales_transactions
+        description: >
+          Point-of-sale transaction records. Each row is one line item
+          in a retail transaction. Arrives near-real-time via Snowpipe.
+        columns:
+          - name: transaction_id
+            description: Unique identifier for the transaction line item.
+            data_type: varchar
+          - name: customer_id
+            description: FK to the customers table. Nullable for anonymous sales.
+            data_type: varchar
+          - name: product_id
+            description: FK to the products table.
+            data_type: varchar
+          - name: store_id
+            description: Identifier of the store where the sale occurred.
+            data_type: varchar
+          - name: quantity
+            description: Number of units sold in this line item.
+            data_type: number
+          - name: unit_price
+            description: Price per unit at the time of sale, in the local currency.
+            data_type: number
+          - name: currency
+            description: ISO 4217 currency code (USD or CAD).
+            data_type: varchar
+          - name: transaction_date
+            description: Date the transaction was recorded.
+            data_type: date
+          - name: _loaded_at
+            description: Snowpipe ingestion timestamp.
+            data_type: timestamp_ntz
+
+      - name: customers
+        description: >
+          Customer master data. Updated via nightly batch loads.
+          Contains PII — handle with appropriate access controls.
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        columns:
+          - name: customer_id
+            description: Unique customer identifier.
+            data_type: varchar
+          - name: first_name
+            description: Customer first name.
+            data_type: varchar
+          - name: last_name
+            description: Customer last name.
+            data_type: varchar
+          - name: email
+            description: Customer email address (PII).
+            data_type: varchar
+          - name: address
+            description: Street address.
+            data_type: varchar
+          - name: city
+            description: City name.
+            data_type: varchar
+          - name: state
+            description: State or province code.
+            data_type: varchar
+          - name: zip
+            description: Postal / ZIP code.
+            data_type: varchar
+          - name: signup_date
+            description: Date the customer first registered.
+            data_type: date
+          - name: _loaded_at
+            description: Batch load timestamp.
+            data_type: timestamp_ntz
+
+      - name: products
+        description: >
+          Product catalog with pricing. Updated via nightly batch.
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        columns:
+          - name: product_id
+            description: Unique product identifier (SKU).
+            data_type: varchar
+          - name: product_name
+            description: Human-readable product name.
+            data_type: varchar
+          - name: category
+            description: Product category (may contain inconsistent casing).
+            data_type: varchar
+          - name: unit_price
+            description: Current list price in the source currency.
+            data_type: number
+          - name: currency
+            description: ISO 4217 currency code for the list price.
+            data_type: varchar
+          - name: _loaded_at
+            description: Batch load timestamp.
+            data_type: timestamp_ntz

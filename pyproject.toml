@@ -1,0 +1,40 @@
+[project]
+name = "retail-pipeline-dbt"
+version = "1.0.0"
+description = "Retail analytics pipeline: dbt-core 1.8 + Snowflake, medallion architecture"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Priya"}]
+
+dependencies = [
+    "dbt-snowflake==1.8.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "sqlfluff>=3.0,<4.0",
+    "sqlfluff-templater-dbt>=3.0,<4.0",
+    "ruff>=0.5",
+    "pytest>=8.0",
+    "pre-commit>=3.7",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.sqlfluff.core]
+dialect = "snowflake"
+templater = "dbt"
+max_line_length = 120
+
+[tool.sqlfluff.templater.dbt]
+project_dir = "src"
+profiles_dir = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: slv_sales_clean
+    description: >
+      Deduplicated, type-cast, USD-normalized sales transactions.
+      One row per transaction_id with all monetary values in USD.
+    columns:
+      - name: transaction_id
+        description: Unique transaction line item identifier.
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: FK to customer dimension.
+        tests:
+          - relationships:
+              to: ref('slv_customers_scd2')
+              field: customer_id
+              # Relationship test uses a where clause because SCD2 has
+              # multiple rows per customer — we only check existence.
+              config:
+                where: "customer_id is not null"
+      - name: product_id
+        description: FK to product dimension.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_products_usd')
+              field: product_id
+      - name: store_id
+        description: Store identifier.
+        tests:
+          - not_null
+      - name: quantity
+        description: Units sold. Must be positive.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+      - name: unit_price_usd
+        description: Unit price normalized to USD.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      - name: total_amount_usd
+        description: quantity * unit_price_usd.
+        tests:
+          - not_null
+      - name: currency
+        description: Original ISO 4217 currency code.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'CAD']
+      - name: transaction_date
+        description: Date the transaction occurred.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: "'2020-01-01'"
+              max_value: "current_date()"
+      - name: cleaned_at
+        description: Timestamp when the silver model processed this row.
+        tests:
+          - not_null
+
+  - name: slv_products_usd
+    description: >
+      Product catalog with prices normalized to USD and categories
+      standardized to title case.
+    columns:
+      - name: product_id
+        description: Unique product identifier (SKU).
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Trimmed product name.
+        tests:
+          - not_null
+      - name: category
+        description: Standardized product category (title case).
+        tests:
+          - not_null
+      - name: unit_price_usd
+        description: List price in USD.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+      - name: currency_original
+        description: Original currency code before conversion.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'CAD']
+      - name: cleaned_at
+        description: Processing timestamp.
+        tests:
+          - not_null
+
+  - name: slv_customers_scd2
+    description: >
+      SCD Type 2 customer dimension. Multiple rows per customer when
+      address fields change. Use is_current = true for the latest version.
+    columns:
+      - name: customer_id
+        description: Customer identifier (not unique — multiple SCD2 versions).
+        tests:
+          - not_null
+      - name: scd_id
+        description: Surrogate key unique across all versions.
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Customer email.
+        tests:
+          - not_null
+      - name: valid_from
+        description: Start of this version's validity window.
+        tests:
+          - not_null
+      - name: is_current
+        description: True for the active record.
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      - name: first_name
+        tests:
+          - not_null
+      - name: last_name
+        tests:
+          - not_null

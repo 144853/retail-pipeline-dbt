@@ -1,0 +1,19 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Example variable overrides
+# Copy to terraform.tfvars and fill in real values.  NEVER commit that file.
+# ──────────────────────────────────────────────────────────────────────────────
+
+snowflake_account = "xy12345.us-east-1"
+environment       = "dev"
+owner             = "data-engineering"
+database_name     = "RETAIL_DB"
+warehouse_size    = "XSMALL"
+
+# Set via TF_VAR_dbt_service_password in your shell — do NOT put a real
+# password in this file.
+# dbt_service_password = "CHANGE_ME"
+
+s3_landing_path = "s3://retail-pipeline-landing/csv/"
+s3_iam_role_arn = "arn:aws:iam::123456789012:role/snowflake-s3-reader"
+
+enable_downstream_task = false

@@ -1,0 +1,47 @@
+# dbt_project.yml
+# Retail Pipeline - Medallion Architecture (Bronze -> Silver -> Gold)
+# dbt-core 1.8 with Snowflake adapter
+
+name: 'retail_pipeline'
+version: '1.0.0'
+config-version: 2
+
+profile: 'retail_pipeline'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # Target database override — allows CI to point at a scratch database
+  database: "{{ env_var('SNOWFLAKE_DATABASE', 'RETAIL_DB') }}"
+  # Environment tag used by generate_schema_name macro to route schemas
+  environment: "{{ env_var('DBT_ENVIRONMENT', 'dev') }}"
+
+models:
+  retail_pipeline:
+    bronze:
+      +materialized: incremental
+      +on_schema_change: sync_all_columns
+      +tags: ['bronze', 'raw_ingest']
+    silver:
+      +materialized: incremental
+      +tags: ['silver', 'cleaned']
+    gold:
+      +materialized: table
+      +tags: ['gold', 'presentation']
+
+seeds:
+  retail_pipeline:
+    +schema: seeds
+
+snapshots:
+  retail_pipeline:
+    +target_schema: snapshots
